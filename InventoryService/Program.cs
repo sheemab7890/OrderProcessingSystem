@@ -1,3 +1,13 @@
+using FluentValidation;
+using FluentValidation.AspNetCore;
+using InventoryService.Data;
+using InventoryService.Interfaces.Repositories;
+using InventoryService.Interfaces.Services;
+using InventoryService.Repositories;
+using InventoryService.Validators;
+using Microsoft.EntityFrameworkCore;
+using Shared.Common.Extensions;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -5,6 +15,20 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+
+builder.Services.AddDbContext<InventoryDbContext>(options =>
+{
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection"));
+});
+
+builder.Services.AddScoped<IInventoryRepository, InventoryRepository>();
+
+builder.Services.AddScoped<IInventoryService, InventoryService.Services.InventoryService>();
+
+builder.Services.AddValidatorsFromAssemblyContaining<CreateInventoryValidator>();
+
+builder.Services.AddFluentValidationAutoValidation();
 
 var app = builder.Build();
 
@@ -14,9 +38,10 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
+//app.UseHttpsRedirection();
 
-app.UseAuthorization();
+//app.UseAuthorization();
+app.UseGlobalExceptionMiddleware();
 
 app.MapControllers();
 
