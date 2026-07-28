@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/ApiGateway/">
+    <Project Path="ApiGateway/ApiGateway.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/">
+    <Project Path="InventoryService/InventoryService.csproj" />
+    <Project Path="NotificationService/NotificationService.csproj" />
+    <Project Path="OrderService/OrderService.csproj" />
+    <Project Path="ProductService/ProductService.csproj" />
+    <Project Path="UserService/UserService.csproj" />
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="Shared.Common/Shared.Common.csproj" />
+    <Project Path="Shared.Contracts/Shared.Contracts.csproj" />
+  </Folder>
+</Solution>
