@@ -11,5 +11,10 @@ namespace InventoryService.Interfaces.Repositories
         void Update(Inventory inventory);
 
         Task SaveChangesAsync();
+
+        // Atomic stock reservation
+        Task<int> ReserveStockAtomicAsync(
+            int productId,
+            int quantity);
     }
 }

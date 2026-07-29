@@ -33,5 +33,17 @@ namespace InventoryService.Repositories
         {
             _context.Inventories.Update(inventory);
         }
+
+        public async Task<int> ReserveStockAtomicAsync(int productId, int quantity)
+        {
+            return await _context.Database.ExecuteSqlInterpolatedAsync($@"
+        UPDATE Inventories
+        SET
+            AvailableStock = AvailableStock - {quantity},
+            ReservedStock = ReservedStock + {quantity},
+            LastUpdated = {DateTime.UtcNow}
+        WHERE ProductId = {productId}
+        AND AvailableStock >= {quantity}");
+        }
     }
 }

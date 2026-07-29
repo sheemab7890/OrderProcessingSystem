@@ -67,34 +67,29 @@ namespace InventoryService.Services
 
         public async Task<ReserveStockResponse> ReserveStockAsync(ReserveStockRequest request)
         {
-            var inventory = await _repository.GetByProductIdAsync(request.ProductId);
+            var rowsAffected =
+                await _repository.ReserveStockAtomicAsync(
+                    request.ProductId,
+                    request.Quantity);  // It Returns 0,1 
 
-            if (inventory == null)
-                throw new NotFoundException("Inventory not found.");
-
-            if (inventory.AvailableStock < request.Quantity)
+            if (rowsAffected == 0)
             {
                 return new ReserveStockResponse
                 {
                     Success = false,
-                    Message = "Insufficient stock.",
-                    AvailableStock = inventory.AvailableStock
+                    Message = "Insufficient stock."
                 };
             }
 
-            inventory.AvailableStock -= request.Quantity;
-            inventory.ReservedStock += request.Quantity;
-            inventory.LastUpdated = DateTime.UtcNow;
-
-            _repository.Update(inventory);
-
-            await _repository.SaveChangesAsync();
+            var inventory =
+                await _repository.GetByProductIdAsync(
+                    request.ProductId);
 
             return new ReserveStockResponse
             {
                 Success = true,
                 Message = "Stock reserved successfully.",
-                AvailableStock = inventory.AvailableStock
+                AvailableStock = inventory!.AvailableStock
             };
         }
 
