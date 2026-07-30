@@ -7,6 +7,7 @@ using ProductService.Interfaces.Services;
 using ProductService.Repositories;
 using ProductService.Validators;
 using Shared.Common.Extensions;
+using Shared.Common.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +31,8 @@ builder.Services.AddScoped<IProductService, ProductService.Services.ProductServi
 builder.Services.AddValidatorsFromAssemblyContaining<CreateProductValidator>();
 
 builder.Services.AddFluentValidationAutoValidation();
+
+builder.Services.AddCurrentUser(); // Gives currentUserId, Role from Api-Gateway 
 
 var app = builder.Build();
 

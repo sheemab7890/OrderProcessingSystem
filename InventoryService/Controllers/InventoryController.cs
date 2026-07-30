@@ -1,6 +1,7 @@
 ﻿using InventoryService.DTOs.Request;
 using InventoryService.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
+using Shared.Common.Services;
 using Shared.Contracts.Common;
 
 namespace InventoryService.Controllers
@@ -10,15 +11,23 @@ namespace InventoryService.Controllers
     public class InventoryController : ControllerBase
     {
         private readonly IInventoryService _service;
-
-        public InventoryController(IInventoryService service)
+        private readonly ICurrentUserService _currentUser;
+        public InventoryController(IInventoryService service, ICurrentUserService currentUser)
         {
             _service = service;
+            _currentUser = currentUser;
         }
 
         [HttpPost]
         public async Task<IActionResult> Create(CreateInventoryRequest request)
         {
+            if (_currentUser.Role != "Admin")
+            {
+                return StatusCode(
+                    StatusCodes.Status403Forbidden,
+                    ApiResponse<string>.FailureResponse("Only Admin can perform this operation."));
+            }
+
             await _service.CreateAsync(request);
 
             return Ok(ApiResponse<string>.SuccessResponse(string.Empty, "Inventory created successfully."));
@@ -27,6 +36,13 @@ namespace InventoryService.Controllers
         [HttpPut("add-stock")]
         public async Task<IActionResult> AddStock(AddStockRequest request)
         {
+            if (_currentUser.Role != "Admin")
+            {
+                return StatusCode(
+                    StatusCodes.Status403Forbidden,
+                    ApiResponse<string>.FailureResponse("Only Admin can perform this operation."));
+            }
+
             await _service.AddStockAsync(request);
 
             return Ok(ApiResponse<string>.SuccessResponse(string.Empty, "Stock added successfully."));
@@ -45,7 +61,16 @@ namespace InventoryService.Controllers
         {
             var result = await _service.ReserveStockAsync(request);
 
-            return Ok(ApiResponse<object>.SuccessResponse(result, result.Message));
+            if (!result.Success)
+            {
+                return BadRequest(
+                    ApiResponse<object>.FailureResponse(result.Message));
+            }
+
+            return Ok(
+                ApiResponse<object>.SuccessResponse(
+                    result,
+                    result.Message));
         }
 
         [HttpPost("release")]

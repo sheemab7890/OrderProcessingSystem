@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Shared.Common.Services;
 using Shared.Contracts.Common;
 using UserService.Authentication;
 using UserService.DTOs.Request;
@@ -13,11 +14,13 @@ namespace UserService.Controllers
 
         private readonly IAuthService _authService;
         private readonly IJwtService _jwtService;
+        private readonly ICurrentUserService _currentUser;
 
-        public UserController(IAuthService authService, IJwtService jwtService)
+        public UserController(IAuthService authService, IJwtService jwtService, ICurrentUserService currentUser)
         {
             _authService = authService;
             _jwtService = jwtService;
+            _currentUser = currentUser;
 
         }
 
@@ -38,17 +41,19 @@ namespace UserService.Controllers
         }
 
 
-        [Authorize]
+     
         [HttpGet("profile")]
         public async Task<IActionResult> Profile()
         {
             // To access the current request
             //var user = HttpContext.User;  if we want the user in controller 
 
-           // var id = User.FindFirstValue(ClaimTypes.NameIdentifier); 
+            // var id = User.FindFirstValue(ClaimTypes.NameIdentifier); 
 
             // Read User Id from JWT
-            long id = _jwtService.GetUserId(User);
+            //long id = _jwtService.GetUserId(User);
+
+            var id = _currentUser.UserId;  // Get the userId from api-gateway(since gateway validates the token )
 
             var profile = await _authService.GetCurrentUserAsync(id);
 

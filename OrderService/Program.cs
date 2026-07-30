@@ -10,6 +10,7 @@ using OrderService.Interfaces.Services;
 using OrderService.Repositories;
 using OrderService.Validators;
 using Shared.Common.Extensions;
+using Shared.Common.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -64,6 +65,8 @@ builder.Services.AddMassTransit(x =>
 builder.Services.AddValidatorsFromAssemblyContaining<PlaceOrderValidator>();
 
 builder.Services.AddFluentValidationAutoValidation();
+
+builder.Services.AddCurrentUser(); // Gives currentUserId, Role from Api-Gateway 
 
 var app = builder.Build();
 

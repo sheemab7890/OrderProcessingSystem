@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Shared.Common.Extensions;
+using Shared.Common.Services;
 using System.Text;
 using UserService.Authentication;
 using UserService.Authentication.Impl;
@@ -60,6 +61,8 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IPasswordService, PasswordService>();
 builder.Services.AddScoped<IJwtService, JwtService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+
+builder.Services.AddCurrentUser(); // Gives currentUserId, Role from Api-Gateway 
 
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();
 

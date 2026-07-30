@@ -7,6 +7,7 @@ using InventoryService.Repositories;
 using InventoryService.Validators;
 using Microsoft.EntityFrameworkCore;
 using Shared.Common.Extensions;
+using Shared.Common.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +32,8 @@ builder.Services.AddScoped<IInventoryService, InventoryService.Services.Inventor
 builder.Services.AddValidatorsFromAssemblyContaining<CreateInventoryValidator>();
 
 builder.Services.AddFluentValidationAutoValidation();
+
+builder.Services.AddCurrentUser(); // Gives currentUserId, Role from Api-Gateway 
 
 var app = builder.Build();
 

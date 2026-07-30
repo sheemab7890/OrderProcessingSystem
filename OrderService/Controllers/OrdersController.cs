@@ -2,6 +2,7 @@
 using OrderService.DTOs.Request;
 using OrderService.DTOs.Response;
 using OrderService.Interfaces.Services;
+using Shared.Common.Services;
 using Shared.Contracts.Common;
 
 namespace OrderService.Controllers
@@ -11,17 +12,19 @@ namespace OrderService.Controllers
     public class OrdersController : ControllerBase
     {
         private readonly IOrderService _service;
+        private readonly ICurrentUserService _currentUser;
 
-        public OrdersController(IOrderService service)
+        public OrdersController(IOrderService service, ICurrentUserService currentUser)
         {
             _service = service;
+            _currentUser = currentUser;
         }
 
         [HttpPost]
         public async Task<IActionResult> PlaceOrder(
             PlaceOrderRequest request)
         {
-            var userId = int.Parse(Request.Headers["X-User-Id"]!);
+            var userId = _currentUser.UserId;
 
             var result =
                 await _service.PlaceOrderAsync(userId, request);
@@ -35,7 +38,7 @@ namespace OrderService.Controllers
         [HttpGet("my-orders")]
         public async Task<IActionResult> MyOrders()
         {
-            var userId = int.Parse(Request.Headers["X-User-Id"]!);
+            var userId = _currentUser.UserId;
 
             var result =
                 await _service.GetMyOrdersAsync(userId);
